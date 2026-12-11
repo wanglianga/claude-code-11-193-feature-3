@@ -1,0 +1,590 @@
+{
+  "task": "theatre-seat-desk acceptance",
+  "startedAt": "2026-12-11T07:10:14.339Z",
+  "env": {
+    "node": "v22.14.0",
+    "playwright": "1.65.1",
+    "viewport": {
+      "width": 768,
+      "height": 640
+    },
+    "cpuRate": 4,
+    "base": "http://127.0.0.1:41723"
+  },
+  "limits": {
+    "refreshP95Ms": 150,
+    "floorSwitchMs": 450
+  },
+  "cold": {
+    "wallToFirstSelectableMs": 523,
+    "pollWaitMs": 332,
+    "level": 0,
+    "scrollX": 0,
+    "scrollY": 0,
+    "viewW": 688,
+    "viewH": 412,
+    "c0": 0,
+    "r0": 0,
+    "c1": 31,
+    "r1": 19,
+    "rendered": 640,
+    "fullyVisible": 493,
+    "extraPrepared": 147,
+    "hitSweep": {
+      "label": "cold-ground-default",
+      "total": 493,
+      "hitOk": 493,
+      "bad": [],
+      "kinds": {
+        "normal": 491,
+        "wheel": 1,
+        "companion": 1,
+        "sold": 0
+      },
+      "wheelText": "W",
+      "rendered": 640
+    }
+  },
+  "round1": {
+    "drag": {
+      "steps": 40,
+      "intervalMs": 25,
+      "dispatchGapMedian": 58,
+      "nChanges": 40,
+      "gaps": [
+        46.20000000298023,
+        84.5,
+        50,
+        54,
+        61.600000001490116,
+        66.79999999701977,
+        50,
+        68.70000000298023,
+        48.100000001490116,
+        53.5,
+        46.19999999552965,
+        51.70000000298023,
+        48.79999999701977,
+        52.399999998509884,
+        47,
+        58,
+        58.80000000447035,
+        66.19999999552965,
+        51.400000005960464,
+        57.399999998509884,
+        59.100000001490116,
+        66.29999999701977,
+        52,
+        77,
+        54.70000000298023,
+        83.19999999552965,
+        51.20000000298023,
+        85,
+        48.79999999701977,
+        75.80000000447035,
+        133.39999999850988,
+        58.69999999552965,
+        98.90000000596046,
+        51.69999999552965,
+        104.80000000447035,
+        43.399999998509884,
+        74.10000000149012,
+        75.39999999850988,
+        67.89999999850988
+      ],
+      "p50": 58,
+      "p95": 104.80000000447035,
+      "maxGap": 133.39999999850988,
+      "settled": true,
+      "finalAtExpected": true,
+      "expected": {
+        "x": 500,
+        "y": 0
+      },
+      "actualMatrix": {
+        "tx": -500,
+        "ty": 0
+      },
+      "transformAfter": "matrix(1, 0, 0, 1, -500, 0)"
+    },
+    "boundary": {
+      "row": 13,
+      "colsDisplay": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "blockKeys": [
+        "0:12:47",
+        "0:12:48",
+        "0:12:49",
+        "0:12:50",
+        "0:12:51",
+        "0:12:52",
+        "0:12:53",
+        "0:12:54",
+        "0:12:55"
+      ],
+      "crossedViewportBoundary": true,
+      "clickWaits": [
+        {
+          "key": "0:12:47",
+          "waitMs": 5
+        },
+        {
+          "key": "0:12:48",
+          "waitMs": 8
+        },
+        {
+          "key": "0:12:49",
+          "waitMs": 7
+        },
+        {
+          "key": "0:12:50",
+          "waitMs": 10
+        },
+        {
+          "key": "0:12:51",
+          "waitMs": 17
+        },
+        {
+          "key": "0:12:52",
+          "waitMs": 21
+        },
+        {
+          "key": "0:12:53",
+          "waitMs": 10
+        },
+        {
+          "key": "0:12:54",
+          "waitMs": 6
+        },
+        {
+          "key": "0:12:55",
+          "waitMs": 11
+        }
+      ],
+      "picked": "0:12:47、0:12:48、0:12:49、0:12:50、0:12:51、0:12:52、0:12:53、0:12:54、0:12:55",
+      "allPressed": true,
+      "maxRendered": 700,
+      "distinctMounted": 1200
+    },
+    "reserve": {
+      "waitMs": 140,
+      "storageOk": true
+    },
+    "floorSwitches": [
+      {
+        "label": "R1 楼下->楼上",
+        "targetKey": "1:0:0",
+        "waitMs": 220,
+        "selectable": true,
+        "selectablePollMs": 5,
+        "rendered": 640,
+        "fullyVisible": 493,
+        "extraPrepared": 147,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "label": "R1 楼上->楼下",
+        "targetKey": "0:0:0",
+        "waitMs": 165,
+        "selectable": true,
+        "selectablePollMs": 3,
+        "rendered": 640,
+        "fullyVisible": 493,
+        "extraPrepared": 147,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "round2": {
+    "drag": {
+      "steps": 40,
+      "intervalMs": 25,
+      "dispatchGapMedian": 56,
+      "nChanges": 40,
+      "gaps": [
+        47.70000000298023,
+        83.60000000149012,
+        50.69999999552965,
+        64.20000000298023,
+        70.60000000149012,
+        65.29999999701977,
+        49.600000001490116,
+        59.100000001490116,
+        57.099999994039536,
+        71,
+        67.40000000596046,
+        49,
+        45.29999999701977,
+        58.70000000298023,
+        58.599999994039536,
+        66.60000000149012,
+        50.70000000298023,
+        66.19999999552965,
+        50.5,
+        65.80000000447035,
+        50.69999999552965,
+        66.30000000447035,
+        50.600000001490116,
+        66.5,
+        50.29999999701977,
+        58.899999998509884,
+        57.399999998509884,
+        66.80000000447035,
+        49.29999999701977,
+        66.20000000298023,
+        50.600000001490116,
+        66.39999999850988,
+        50.399999998509884,
+        66.5,
+        52.79999999701977,
+        63.100000001490116,
+        50.5,
+        83.70000000298023,
+        116.19999999552965
+      ],
+      "p50": 58.899999998509884,
+      "p95": 83.70000000298023,
+      "maxGap": 116.19999999552965,
+      "settled": true,
+      "finalAtExpected": true,
+      "expected": {
+        "x": 0,
+        "y": 380
+      },
+      "actualMatrix": {
+        "tx": 0,
+        "ty": -380
+      },
+      "transformAfter": "matrix(1, 0, 0, 1, 0, -380)"
+    },
+    "jumps": [
+      {
+        "label": "远跳1 楼下首排 -> 楼上首排(切楼)",
+        "targetKey": "1:0:0",
+        "waitMs": 132,
+        "selectable": true,
+        "selectablePollMs": 3,
+        "rendered": 640,
+        "fullyVisible": 493,
+        "extraPrepared": 147,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "label": "远跳2 楼上 -> 楼上末排末座",
+        "targetKey": "1:37:119",
+        "waitMs": 190,
+        "selectable": true,
+        "selectablePollMs": 3,
+        "rendered": 640,
+        "fullyVisible": 493,
+        "extraPrepared": 147,
+        "scroll": {
+          "x": 2100,
+          "y": 462
+        }
+      },
+      {
+        "label": "远跳3 楼上末排 -> 楼下首排(返回已看区)",
+        "targetKey": "0:0:0",
+        "waitMs": 175,
+        "selectable": true,
+        "selectablePollMs": 5,
+        "rendered": 640,
+        "fullyVisible": 493,
+        "extraPrepared": 147,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ],
+    "startGroundFirst": {
+      "waitMs": 6,
+      "ok": true
+    },
+    "distinctMounted": 2464,
+    "firstSelectableWaitCold": 523
+  },
+  "ruleChecks": {
+    "hitSweepGroundAisle": {
+      "label": "ground-aisle",
+      "total": 476,
+      "hitOk": 476,
+      "bad": [],
+      "kinds": {
+        "normal": 476,
+        "wheel": 0,
+        "companion": 0,
+        "sold": 0
+      },
+      "wheelText": null,
+      "rendered": 680
+    },
+    "crossAisleGround": {
+      "message": "跨过道拒绝：楼下 第1排第60号与第61号分列过道两侧，号码连续也不算连座，不能并入同一组。",
+      "picked": "0:0:59",
+      "seat60Pressed": "false"
+    },
+    "hitSweepBalconyAisle": {
+      "label": "balcony-aisle",
+      "total": 476,
+      "hitOk": 476,
+      "bad": [],
+      "kinds": {
+        "normal": 476,
+        "wheel": 0,
+        "companion": 0,
+        "sold": 0
+      },
+      "wheelText": null,
+      "rendered": 680
+    },
+    "crossAisleBalcony": {
+      "message": "跨过道拒绝：楼上 第1排第47号与第48号分列过道两侧，号码连续也不算连座，不能并入同一组。",
+      "picked": "1:0:46"
+    },
+    "wheelPairSelect": {
+      "coords": "0 · 3 · 4",
+      "picked": "0:3:4、0:3:5",
+      "wClass": "seat wheel selected focused",
+      "cClass": "seat companion selected"
+    },
+    "keyboard": {
+      "coordsKb1": "0 · 3 · 6",
+      "activeKb": "0:3:6",
+      "focusedKb": "0:3:6",
+      "coordsKb2": "0 · 4 · 6",
+      "focusedKb2": "0:4:6",
+      "pickedKb": "0:4:6",
+      "coordsRow38": "0 · 37 · 6",
+      "row38Selectable": true,
+      "coordsRow1": "0 · 0 · 6",
+      "coordsEnd": "0 · 0 · 119",
+      "focusedEnd": "0:0:119"
+    },
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "reopen": {
+    "profileDir": "/tmp/seat-desk-profile-pc3KPY",
+    "reopenWallMs": 731,
+    "storageBeforeReopen": [
+      "0:19:10",
+      "0:19:11",
+      "0:19:12",
+      "1:19:10",
+      "1:19:11",
+      "1:19:12"
+    ],
+    "storageAfterReopen": [
+      "0:19:10",
+      "0:19:11",
+      "0:19:12",
+      "1:19:10",
+      "1:19:11",
+      "1:19:12"
+    ],
+    "groundDefaultViewMarker": {
+      "exists": true,
+      "sold": true
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "checks": [
+    {
+      "name": "冷开后首个可选画面出现 0:0:0",
+      "pass": true,
+      "detail": "wall=523ms poll=332ms"
+    },
+    {
+      "name": "模型为全场两层 9120 座",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "冷开无页面脚本错误",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "冷开默认视图：每个完整入窗座位都可识别并命中",
+      "pass": true,
+      "detail": "493/493（DOM 640）异常=[]"
+    },
+    {
+      "name": "冷开图上普通/W/陪同三类标志可分辨（W 文本）",
+      "pass": true,
+      "detail": "{\"normal\":491,\"wheel\":1,\"companion\":1,\"sold\":0}"
+    },
+    {
+      "name": "R1 拖动刷新间隔 p95 ≤ 150ms（40次/约25ms，4x CPU）",
+      "pass": true,
+      "detail": "p95=104.8ms p50=58.0 max=133.4 刷新数=40 派发中位间隔=58.0ms"
+    },
+    {
+      "name": "R1 拖动结束后落到最终位置且静止",
+      "pass": true,
+      "detail": "settled=true expected={\"x\":500,\"y\":0} actual={\"tx\":-500,\"ty\":0}"
+    },
+    {
+      "name": "R1 邻座连续点选整段 9 座全部 aria-pressed（跨视野边界）",
+      "pass": true,
+      "detail": "排13 座号48,49,50,51,52,53,54,55,56；picked含全段=true"
+    },
+    {
+      "name": "R1 整组确认后 9 键写入 localStorage 且图上变棕(sold)",
+      "pass": true,
+      "detail": "storage=true wait=4ms sold=true,true,true,true,true,true,true,true,true"
+    },
+    {
+      "name": "R1 普通连座按整组退回（9 键全部移除、棕色消失）",
+      "pass": true,
+      "detail": "storageCleared=true wait=5 残留sold=false"
+    },
+    {
+      "name": "R1 切楼后正确楼层座位可选 ≤450ms",
+      "pass": true,
+      "detail": "220ms target=1:0:0 rendered=640 extra=147"
+    },
+    {
+      "name": "R1 返回楼下切楼 ≤450ms",
+      "pass": true,
+      "detail": "165ms rendered=640 extra=147"
+    },
+    {
+      "name": "R2 拖动刷新间隔 p95 ≤ 150ms（纵向 40 次/约25ms）",
+      "pass": true,
+      "detail": "p95=83.7ms max=116.2 刷新数=40"
+    },
+    {
+      "name": "R2 拖动结束落到最终位置且静止",
+      "pass": true,
+      "detail": "settled=true expected={\"x\":0,\"y\":380} actual={\"tx\":0,\"ty\":-380}"
+    },
+    {
+      "name": "R2 切楼预算：楼上正确楼层座位可选 ≤450ms",
+      "pass": true,
+      "detail": "132ms rendered=640 fully=493 extraPrepared=147"
+    },
+    {
+      "name": "R2 远跳落点正确（坐标读数 1 · 37 · 119 且目标可命中）",
+      "pass": true,
+      "detail": "wait=190ms coords=\"1 · 37 · 119\" rendered=640 extra=147"
+    },
+    {
+      "name": "R2 楼上末排末座可点选并入 picked",
+      "pass": true,
+      "detail": "1:37:119"
+    },
+    {
+      "name": "R2 返回切楼 ≤450ms 且落点回到楼下首排",
+      "pass": true,
+      "detail": "175ms coords=\"0 · 0 · 0\" rendered=640 fully=493 extraPrepared(最终可选画面前额外准备)=147"
+    },
+    {
+      "name": "楼下过道视野：每个完整入窗座位（含过道两侧）均可命中",
+      "pass": true,
+      "detail": "476/476 异常=[]"
+    },
+    {
+      "name": "跨过道拒绝（楼下 第1排60号→61号）",
+      "pass": true,
+      "detail": "跨过道拒绝：楼下 第1排第60号与第61号分列过道两侧，号码连续也不算连座，不能并入同一组。"
+    },
+    {
+      "name": "楼上过道视野（47/48，位置不同于楼下）：完整入窗座位均可命中",
+      "pass": true,
+      "detail": "476/476 异常=[]"
+    },
+    {
+      "name": "跨过道拒绝（楼上 第1排47号→48号，过道位置与楼下不同）",
+      "pass": true,
+      "detail": "跨过道拒绝：楼上 第1排第47号与第48号分列过道两侧，号码连续也不算连座，不能并入同一组。"
+    },
+    {
+      "name": "轮椅位落点正确（0 · 3 · 4）且 W/陪同成对选中",
+      "pass": true,
+      "detail": "coords=\"0 · 3 · 4\" picked=\"0:3:4、0:3:5\" Wclass=\"seat wheel selected focused\""
+    },
+    {
+      "name": "轮椅对成对预留（两键入库、W 与陪同均棕色）",
+      "pass": true,
+      "detail": "storage=true Wsold=true companionSold=true"
+    },
+    {
+      "name": "轮椅对成对退回（一次退回两键、棕色同时消失）",
+      "pass": true,
+      "detail": "cleared=true Wsold=false companionSold=false"
+    },
+    {
+      "name": "键盘逐座移动落点（→→ 到 0:3:6，↓ 到 0:4:6；坐标/焦点环/activeElement 一致）",
+      "pass": true,
+      "detail": "after→→ coords=\"0 · 3 · 6\" active=0:3:6 focused=0:3:6; after↓ coords=\"0 · 4 · 6\" focused=0:4:6"
+    },
+    {
+      "name": "键盘 Enter 选择焦点座（0:4:6 入组且 aria-pressed）",
+      "pass": true,
+      "detail": "0:4:6"
+    },
+    {
+      "name": "跳到指定排（38排→坐标 0·37·6 且目标可选；输入1回车→首排）",
+      "pass": true,
+      "detail": "row38 coords=\"0 · 37 · 6\" selectable=true; row1 coords=\"0 · 0 · 6\""
+    },
+    {
+      "name": "End 键跳到本行末座（0:0:119）",
+      "pass": true,
+      "detail": "coords=\"0 · 0 · 119\" focused=0:0:119"
+    },
+    {
+      "name": "重开后 localStorage 保留跨楼层同号两组（6 键）",
+      "pass": true,
+      "detail": "reopen=731ms keys=0:19:10,0:19:11,0:19:12,1:19:10,1:19:11,1:19:12"
+    },
+    {
+      "name": "重开默认楼下视图即见楼下预留棕标（0:19:10，虚拟窗口已挂载）",
+      "pass": true,
+      "detail": "{\"exists\":true,\"sold\":true}"
+    },
+    {
+      "name": "重开后楼下第20排整组棕标正确",
+      "pass": true,
+      "detail": "true,true,true"
+    },
+    {
+      "name": "重开后楼上同号排棕标归属楼上（data-level=1），楼下同号座不在该层图上",
+      "pass": true,
+      "detail": "balconySold=true,true,true groundKeyAbsent=true balAttributed=true"
+    },
+    {
+      "name": "全程无 console error / pageerror",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0,
+    "allPass": true
+  }
+}

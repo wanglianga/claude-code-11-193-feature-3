@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SeatMap, type SeatMapHandle } from './components/SeatMap';
+import PrintManifest from './components/PrintManifest';
 import { telemetry } from './telemetry';
 import {
   AISLE_AFTER_COL,
@@ -20,6 +21,8 @@ type Tone = 'info' | 'success' | 'error';
 const LEVEL_NAME: Record<Level, string> = { 0: '楼下', 1: '楼上' };
 
 export default function App() {
+  // desk=座席核对台（默认，保持既有验收契约）；print=入口打印清单（本题新增）。
+  const [view, setView] = useState<'desk' | 'print'>('desk');
   const [level, setLevel] = useState<Level>(0);
   const [focus, setFocus] = useState({ row: 0, col: 0 });
   const [selection, setSelection] = useState<string[]>([]);
@@ -206,6 +209,12 @@ export default function App() {
     setMessage(`已跳到第 ${n} 排（保持当前座号 ${focusRef.current.col + 1}）。`);
   };
 
+  // 入口打印清单是座席台内的独立工作视图：挂载时与座席图互斥，
+  // 但本组件的全部 hooks 已在上方调用完毕，这里按视图切换返回树即可。
+  if (view === 'print') {
+    return <PrintManifest onBack={() => setView('desk')} />;
+  }
+
   return (
     <main className="desk-shell">
       <header className="topbar">
@@ -230,6 +239,15 @@ export default function App() {
             楼上 <span className="floor-meta">38排 · 过道47/48</span>
           </button>
         </div>
+        <button
+          id="open-print"
+          type="button"
+          className="open-print-btn"
+          onClick={() => setView('print')}
+          title="按两个楼层、每层六个入口编页的可打印纸质座位清单"
+        >
+          🖨 入口打印清单
+        </button>
         <div className="persist-status" id="persist-status" title="预留记录保存在本浏览器 localStorage（键 theatre-reserved）">
           <span className="dot" /> 本地预留 {reserved.size} 座 · 关页保留
         </div>

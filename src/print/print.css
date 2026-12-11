@@ -1,0 +1,504 @@
+/* 入口打印清单：屏幕工作台样式 + A4 打印成品样式（与 @page 一一对应）。 */
+
+.print-desk {
+  --print-ink: #172825;
+  --print-soft: #4d635d;
+  --print-line: #546966;
+  --print-accent: #1f6f5b;
+  --print-closed: #ab5738;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 10px 12px 28px;
+  color: var(--print-ink);
+}
+
+.print-desk h1 {
+  font-size: 18px;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.print-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.print-head .print-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.print-head .print-subtitle {
+  font-size: 12px;
+  color: var(--print-soft);
+}
+
+#back-to-desk {
+  border: 1px solid var(--print-line);
+  background: #fff;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#back-to-desk:hover {
+  background: #e7f0ec;
+}
+
+/* ---------- 控制条（打印时隐藏） ---------- */
+
+.print-toolbar {
+  border: 1px solid #d5e0db;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.print-toolbar .tool-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.print-toolbar label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--print-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.print-toolbar select,
+.print-toolbar input {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 7px;
+  border: 1px solid var(--print-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--print-ink);
+  max-width: 100%;
+}
+
+.print-toolbar button {
+  border: 1px solid var(--print-line);
+  background: #fff;
+  color: var(--print-ink);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.print-toolbar button:hover {
+  background: #e7f0ec;
+}
+
+.print-toolbar button:focus-visible,
+.print-toolbar select:focus-visible,
+#back-to-desk:focus-visible {
+  outline: 2px solid #0b1f1c;
+  outline-offset: 1px;
+}
+
+.print-toolbar button.btn-primary {
+  background: var(--print-accent);
+  border-color: var(--print-accent);
+  color: #fff;
+}
+
+.print-toolbar button.btn-primary:hover {
+  background: #185c4b;
+}
+
+.print-toolbar button.btn-warn {
+  border-color: #c08a3e;
+  color: #8a5a17;
+  background: #fdf6e9;
+}
+
+.print-toolbar button.btn-print {
+  border-color: #2942ad;
+  color: #2942ad;
+  background: #eef1fd;
+}
+
+.print-hint {
+  font-size: 11.5px;
+  color: var(--print-soft);
+  line-height: 1.5;
+}
+
+#status {
+  display: block;
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--print-accent);
+}
+
+#status.status-error {
+  color: #b3261e;
+}
+
+/* ---------- 遥测条（记录等待/排版数/保留数） ---------- */
+
+.print-telemetry {
+  border: 1px solid #cdd9d4;
+  background: #f2f6f4;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.print-telemetry .telemetry-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.print-telemetry .metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.print-telemetry .metric b {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.print-telemetry .metric.over-budget b {
+  color: #b3261e;
+}
+
+.print-telemetry details {
+  margin-top: 6px;
+}
+
+.print-telemetry summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--print-soft);
+  font-size: 12px;
+}
+
+.print-run-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-run-table th,
+.print-run-table td {
+  border-bottom: 1px solid #dde6e2;
+  padding: 2px 5px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.print-run-table th:first-child,
+.print-run-table td:first-child,
+.print-run-table th:nth-child(2),
+.print-run-table td:nth-child(2) {
+  text-align: left;
+}
+
+.print-run-table tr.run-over td {
+  color: #b3261e;
+  font-weight: 700;
+}
+
+/* ---------- 屏幕上的 A4 纸张 ---------- */
+
+.papers {
+  margin-top: 12px;
+  background: #dfe5e1;
+  border-radius: 10px;
+  padding: 14px 10px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-height: 120px;
+}
+
+.papers:empty::before {
+  content: '尚未生成清单：点击「准备整场（12 入口全印）」形成首套可打印页面。';
+  color: #6b7a72;
+  font-size: 13px;
+  padding: 40px 12px;
+  text-align: center;
+}
+
+.paper {
+  background: #fff;
+  width: 190mm;
+  max-width: 100%;
+  padding: 9mm 11mm 8mm;
+  box-sizing: border-box;
+  box-shadow: 0 2px 12px rgba(23, 40, 37, 0.22);
+  color: #10231f;
+}
+
+.paper-head {
+  border-bottom: 0.6mm solid #172825;
+  padding-bottom: 1.6mm;
+  margin-bottom: 2.2mm;
+}
+
+.paper-title {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 12.5pt;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.25;
+}
+
+.paper-sub {
+  margin: 1mm 0 0;
+  font-size: 8.5pt;
+  color: #41564f;
+  line-height: 1.35;
+}
+
+/* ---------- 楼层导引（两个入口首张，面积不同） ---------- */
+
+.floor-guide {
+  border: 0.35mm solid #546966;
+  border-radius: 2mm;
+  padding: 1.6mm 2.4mm 1.2mm;
+  margin: 0 0 2.4mm;
+  background: linear-gradient(180deg, #f6faf8 0%, #eef4f1 100%);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.floor-guide.guide-large {
+  min-height: 46mm;
+}
+
+.floor-guide.guide-small {
+  min-height: 24mm;
+}
+
+.guide-svg {
+  display: block;
+  width: 100%;
+}
+
+.guide-svg-guide-large {
+  height: 30mm;
+}
+
+.guide-svg-guide-small {
+  height: 15mm;
+}
+
+.guide-gate-label {
+  font: 700 13px system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  fill: #33504a;
+}
+
+.guide-aisle-label {
+  font: 700 12px system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  fill: #b3261e;
+}
+
+.guide-dot-text {
+  font: 800 11px ui-monospace, Menlo, Consolas, monospace;
+  fill: #0d2c44;
+}
+
+.guide-caption {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #33504a;
+  margin-top: 0.6mm;
+}
+
+/* ---------- 座位记录三栏密排 ---------- */
+
+.seat-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 3;
+  column-gap: 4mm;
+}
+
+.seat-line {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  display: flex;
+  align-items: baseline;
+  gap: 1.6mm;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 7.6pt;
+  line-height: 1.28;
+  padding: 0 0.6mm;
+  border-bottom: 0.1mm dotted #c9d4cf;
+}
+
+.seat-line.line-pair {
+  background: #eef5fc;
+  border-left: 0.8mm solid #3f6d96;
+  padding-left: 1.2mm;
+}
+
+.seat-id-text {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.line-wheel .seat-id-text {
+  color: #2f6690;
+}
+
+.line-companion .seat-id-text {
+  color: #3f6d96;
+}
+
+.seat-mark {
+  color: #546966;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.seat-status {
+  margin-left: auto;
+  font-size: 6.8pt;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.status-open {
+  color: #1f6f5b;
+}
+
+.status-closed {
+  color: #fff;
+  background: var(--print-closed);
+  border-radius: 1mm;
+  padding: 0.1mm 1.4mm;
+}
+
+.paper-foot {
+  margin: 2.2mm 0 0;
+  padding-top: 1.4mm;
+  border-top: 0.3mm solid #d5e0db;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 7.5pt;
+  color: #6b7a72;
+  line-height: 1.3;
+}
+
+/* ---------- 窄屏/窄视口兜底：只收紧页面留白；纸张保持 A4 mm 尺寸与三栏，
+   768×640 验收视口下 190mm 纸宽（≈718px）配合 max-width:100% 可完整容纳，
+   与 A4 打印成品版式一致，避免屏幕测量与打印件走两套排版。 ---------- */
+
+@media screen and (max-width: 820px) {
+  .print-desk {
+    padding: 8px 8px 20px;
+  }
+  .papers {
+    padding: 10px 6px 20px;
+  }
+  .paper {
+    padding: 8mm 9mm 7mm;
+  }
+}
+
+/* ---------- A4 打印成品：每张 .paper  exactly 一页 ---------- */
+
+@page {
+  size: A4 portrait;
+  margin: 6mm;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  /* 座席台主界面（若打印入口清单时仍挂载）与全部操作控件不进打印件 */
+  .desk-shell,
+  .print-chrome,
+  .print-toolbar,
+  .print-telemetry,
+  .print-head {
+    display: none !important;
+  }
+
+  .print-desk {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .papers {
+    background: #fff;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    display: block;
+    gap: 0;
+  }
+
+  .papers:empty::before {
+    content: none;
+  }
+
+  .paper {
+    width: 198mm; /* 210mm - @page 左右各 6mm */
+    min-height: 282mm; /* 297mm - @page 上下各 6mm，留 3mm 舍入余量防空白页 */
+    padding: 4.5mm 6mm;
+    margin: 0;
+    box-shadow: none;
+    border: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  /* 打印成品固定三栏密排，确保 190 条/页落在一张 A4 内。 */
+  .seat-lines {
+    columns: 3;
+    column-gap: 4mm;
+  }
+
+  .paper:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .floor-guide.guide-large {
+    min-height: 46mm;
+  }
+
+  .floor-guide.guide-small {
+    min-height: 24mm;
+  }
+}

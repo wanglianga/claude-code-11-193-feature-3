@@ -2,6 +2,8 @@
 
 React 19 + TypeScript + Vite 交付的剧院座席核对 / 本地预留平板工作台。两层共 **9120** 座（楼下、楼上各 38 排 × 120 座），支持拖图平移、点选连座、键盘逐座移动、跳到指定排、跨层切换、跨过道拒绝、轮椅位与登记陪同位成对预留/退回、普通连座整组确认/退回，以及关页重开后的归属恢复（浏览器 `localStorage`，纯本地、无后端、无登录）。
 
+在座席台内另设 **「🖨 入口打印清单」** 工作视图（也可直接访问独立多页入口 `/print/`，与复现附件 `print/` 契约一致）：把全场按 **2 个楼层 × 每层 6 个入口 = 12 个入口、每入口 760 座** 分别编页为 A4 纸质清单；成对保护轮椅/陪同同页、两个入口首张按样本预留 65/125 座容量的不同面积楼层导引、其余页 ≤190 座；首次全印发批次后，修订某入口封座可单独补印，旧批次快照保留并可凭批次号重印，其他入口沿用原批次。768×640 Chromium + 4× CPU 降速下的协议验收见第 5.3 节（`npm run acceptance:print`，120/120 通过）。
+
 本仓库在复现附件（`/task-input/fixture.zip` 中的基线工程）的 DOM 契约上重写了渲染与交互层，修复了基线“拖到看台边缘顿住”和“切楼后点到上一层同号座”两个问题，并满足题目给出的 768×640 Chromium + 4 倍 CPU 降速验收预算。
 
 ---
@@ -18,7 +20,7 @@ npm run dev        # Vite dev server，固定 http://127.0.0.1:8765
 ### 方式 B：构建 + 静态托管（验收 / 交付的标准方式）
 
 ```bash
-npm run build                 # 产物在 dist/（base ./，可放任意静态路径/子目录）
+npm run build                 # 产物在 dist/（base ./，可放任意静态路径/子目录；多页入口含 dist/print/index.html）
 npm run preview               # 等价于 vite preview --host 127.0.0.1 --port 8765
 # 或使用题目附件 README 中的方式：
 python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
@@ -26,7 +28,18 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 node tests/serve-dist.cjs 8765
 ```
 
-打开 <http://127.0.0.1:8765/> 即可使用。`dist/` 为纯静态文件，也可直接托管到任意静态主机 / 对象存储 / Nginx。
+打开 <http://127.0.0.1:8765/> 即使用座席台；点顶栏 **「🖨 入口打印清单」** 进入打印清单视图，或直接打开 <http://127.0.0.1:8765/print/>（独立打印页，控件 ID 与复现附件一致）。`dist/` 为纯静态文件，也可直接托管到任意静态主机 / 对象存储 / Nginx。
+
+### 方式 A2：只跑入口打印清单的协议验收
+
+```bash
+npm run build
+npm run acceptance:print      # 768×640 + CDP 4× CPU 降速；自动起 dist 静态服务，产出报告与 PDF 工件
+# 对接已运行的交付：
+BASE_URL=http://127.0.0.1:8765 npm run acceptance:print
+PRINT_PROTOCOL=integrated npm run acceptance:print   # 只跑座席台内视图路径
+PRINT_PROTOCOL=standalone npm run acceptance:print    # 只跑 /print/ 独立页路径
+```
 
 ### 方式 C：Docker Compose 一键启动
 
@@ -75,9 +88,38 @@ docker compose down
 
 ---
 
-## 4. 验证方式与实测结果（均为本机实际执行）
+## 4. 入口打印清单（分楼层 / 分入口 A4 纸质清单 + 批次重印）
 
-### 4.1 自动化验收脚本（推荐复现）
+座席台顶栏 **「🖨 入口打印清单」** 打开打印工作台；独立多页入口 <http://127.0.0.1:8765/print/> 与题目复现附件的 `print/` 页同契约（`#gate / #all / #revision / #one / #history / #status / #papers`、`window.printState()`），两个入口共用同一套领域核心与组件，不存在两份逻辑。
+
+### 4.1 样本与编页规则（与复现附件样本一致并补齐约束）
+
+- 全场 **2 个楼层（L1 楼下 / L2 楼上）× 每层 6 个入口（GATE 1–6 / 7–12）**，每个入口固定 **38 排 × 20 座 = 760 条**记录，全场 12 × 760 = **9120** 条；记录编号 `L{楼层}-R{排2位}-S{座3位}`，座号是该层全场 1..120 的显示座号（入口 g 覆盖 `(g%6)*20+1 … (g%6)*20+20`）。引座员只凭楼层、入口、排号、座号即可辨认；编号带 `L1/L2` 前缀与 `data-gate/data-floor` 归属，跨层同号绝不会串到另一个入口。
+- **页容量**：`L1 GATE 1`（gate 0，楼下轮椅对所在入口）首张最多 **65** 座并预留**大面积楼层导引**；`L2 GATE 7`（gate 6，楼上轮椅对所在入口）首张最多 **125** 座并预留**小面积楼层导引**；其余所有页（含其他 10 个入口的首张）最多 **190** 座。两个导引是内嵌 SVG 楼层示意图（六入口分区、该层过道 60/61 或 47/48、本入口 W/C 点），实测打印媒体下两导引高度不同（约 174px vs 110px）。
+- **轮椅对同页（本题对附件朴素分页缺陷的修正）**：附件 `paginate` 按固定容量切页会把 gate0 的 W（`L1-R04-S005`，第 65 条）切在首张末行、C（`L1-R04-S006`）切到续页首行；gate6 同理（W `L2-R07-S005` 恰为第 125 条）。本实现的分页把 W/C 视为不可拆分原子：若装入成对两座会突破页容量，就在 W 之前换页。结果 gate0 首张 64 座（≤65）、gate6 首张 124 座（≤125），W/C 同在第 2 页；每个入口页数为 gate0/gate6 各 5 页、其余各 4 页，**首套共 50 张 A4**。
+- **续页标识**：每一张纸的标题都是 `Lx GATE n B{批次} PAGE p/N`（与附件标题格式一致），版心副行与页脚再次打印楼层/入口/批次/页码；没有“无标识续页”。
+- **A4 成品**：`@page { size: A4; margin: 6mm }`，每张 `.paper` 固定 198mm × 282mm 版心、`break-after: page`，记录三栏 7.6pt 等宽密排；打印媒体下隐藏全部操作控件与遥测。验收用 `page.pdf({ preferCSSPageSize:true })` 产出真实 A4 PDF，页数严格等于纸张数（首套/混合 50 页、单入口 5 页），并用打印媒体探针逐张测量版心（maxH=1066px、maxW=748px、溢出 0）。
+
+### 4.2 批次、修订与旧批次重印
+
+- 每个入口维护 0 基修订计数 `currentVersion[gate]`（即附件 `printState().current`）。首次点 **「准备整场（首次全印 12 入口）」** 为 12 个入口各发出自然批次 **B1**（页面戳记 `B{version+1}`，与 `current` 的 0 基计数对应），并把 12 份 760 条快照存入浏览器内归档。
+- **「修订所选入口」** 只把当前入口计数 +1（gate0：B1→B2），按附件 `version%2` 语义切换该入口**第一席**（gate0 为 `L1-R01-S001`）的临时封座 `OPEN→CLOSED`；其他 11 个入口的现行批次保持 B1 不变。
+- **「补印所选入口（现行批次）」** 单独生成该入口 5 页（B2，第一席 CLOSED，W/C 仍同页）。连续三次补印是同一修订批次的三次排版运行；首次为新批次建节点池，后两次直接复用保留的纸张节点，形成时间约 10ms 量级。
+- **旧批次凭批次号重印**：「已发出批次」下拉列出所选入口的全部归档批次（如 gate0 的 `B1（v0）· 首席 OPEN` 与 `B2（v1）· 首席 CLOSED`），点 **「按批次号重印」** 回放该快照；**「重印首批所选入口」(`#history`)** 等价于重印该入口最早归档的 B1。归档保留的已排版记录数即任务要求的浏览器保留指标：首次全印后 **9120**；修订后首次补印 B2 再 +760 = **9880**（B1 旧快照仍在），三次补印与旧批次重印不重复计数。
+- 另有 **「预览全场现行批次」**：一次性挂载 12 个入口的现行快照，得到混合批次纸面（被修订入口 B2/CLOSED，其余 B1/OPEN），用于核对“其他入口沿用原批次”。
+- 打印状态为浏览器内存态（与附件 print 页一致）：冷开新文档即全新首印；不写 localStorage，不依赖后端。真实纸质输出可点 **「打印 / 另存 PDF（A4）」** 调起浏览器打印对话框。
+
+### 4.3 性能实现与预算
+
+- 9120 条记录不经过 React 树：领域分页为纯函数（`src/print/manifest.ts`，Node 验收脚本用独立公式对账），DOM 由命令式渲染器（`src/print/renderPrint.ts`）一次性提交；每个「入口×批次」的纸张 HTML 与解析后的 `.paper` 节点池按 `${gate}:${version}` 保留，重复补印/旧批次重印零重新解析。
+- 计时边界为“按键动作 → 全部纸张节点提交进 `#papers`（DOM 页面形成）”，`PrintRun.formedMs` 由 `performance.now()` 在渲染器内测量；字符串/解析（`htmlMs`）与容器重置+挂载（`commitMs`）分段记录。布局/绘制由浏览器下一帧完成，PDF 与打印媒体探针另行核对成品。
+- 在 768×640 Chromium + CDP `Emulation.setCPUThrottlingRate=4` 下，最终一轮完整协议（两个入口路径各跑一遍 + 打印媒体探针，120/120 通过）实测：首套 50 页 DOM 形成约 **0.22–0.39s**（预算 1450ms）；修订后 gate0 三次补印首次约 **0.17–0.19s**（含摘除上一套 50 页的容器重置）、后两次节点池命中约 **0.01s**（预算每次 220ms）。详见第 5.3 节报告。
+
+---
+
+## 5. 验证方式与实测结果（均为本机实际执行）
+
+### 5.1 座席台自动化验收脚本（推荐复现）
 
 ```bash
 npm run build
@@ -94,7 +136,7 @@ BASE_URL=http://127.0.0.1:8765 npm run acceptance
 
 脚本完整覆盖题目协议：冷开首个可选画面等待；同一冷开资料的两轮——R1 邻座连续点选且跨越一个视野边界（含 40 次、约 25ms 间隔拖动的刷新间隔 p95 与终点结算）、R2 楼下首排 → 楼上末排 → 立即返回（各次跳转等待、渲染/完整入窗/额外准备座位数、每轮参与显示的座位数）；两轮各自的拖动预算与切楼 450ms 预算；穷尽命中扫描（每个完整入窗座位 `elementFromPoint` 必须命中自身）；跨过道拒绝（两层各一次）；轮椅对成对预留/退回；键盘落点（坐标读数 / `.focused` / `activeElement` 三方一致）与指定排跳转；同资料关闭重开后的跨楼层同号归属。
 
-**最后一次按 README 命令链（`npm run build && npm run acceptance` 后的同一份 `dist`，bundle `index-C0Ghpkwv.js`；验收脚本修正计数后再跑 `npm run acceptance`）的结果：34/34 检查全部通过（退出码 0），人读记录见 [`docs/acceptance-report.md`](docs/acceptance-report.md)。** 该次关键实测（768×640、CDP 4× CPU 降速）：
+**最近一次回归（2026-12-11，加入入口打印清单后的同一份 `npm run build` 多页 `dist`，根入口 bundle `main-Dci2q4Op.js`）：`npm run acceptance` 仍为 34/34 全部通过（退出码 0），冷开首个可选画面墙钟 523ms，R1/R2 拖动刷新 p95 分别 104.8ms / 83.7ms（预算 150ms）；人读记录已刷新到 [`docs/acceptance-report.md`](docs/acceptance-report.md)。** 下方表格为该座席台功能的代表性实测（768×640、CDP 4× CPU 降速；打印清单为新增独立视图，不改变座席图路径）：
 
 | 指标 | 实测 | 预算 | 结论 |
 | --- | --- | --- | --- |
@@ -115,7 +157,7 @@ BASE_URL=http://127.0.0.1:8765 npm run acceptance
 
 多次完整 `dist` 验收（同一交付、不同运行时刻的宿主负载波动）中，拖动 p95 落在约 **67–106ms**、切楼目标可选等待多数在 **119–340ms**（含 Playwright 点击开销的噪声运行），均满足 150ms / 450ms 预算；用 25ms 精确 in-page 派发节奏的独立探针测得拖动 p95 约 **50ms**。开发服务器（`npm run dev`，React 开发构建 + 按需转译）在 4× 降速下不代表验收产物，预算会偏紧；**验收一律以 `npm run build` 的 `dist` / Docker 产物为准**，这也与复现附件 README 的准备方式一致。
 
-### 4.2 手动验证路径（与题目叙述对应）
+### 5.2 座席台手动验证路径（与题目叙述对应）
 
 1. `npm run build && node tests/serve-dist.cjs 8765`，Chromium 以 768×640 打开 <http://127.0.0.1:8765/>，DevTools 里对页面设 4× CPU 降速（或用脚本 CDP）。
 2. 从图内右上向左按住拖 40 步左右：平移跟手、边缘不顿、松手停在终点；用 DevTools Performance/帧或脚本采样 `#seat-layer` 的 transform 变化间隔。
@@ -125,9 +167,47 @@ BASE_URL=http://127.0.0.1:8765 npm run acceptance
 6. 点 `楼上` → `跳到末排`，确认 `#coordinates` 为 `1 · 37 · 119` 且末排末座可点；立即点 `楼下`，画面回到首排首座。
 7. 预留若干座位后关闭标签页，用同一浏览器资料重开：棕色标志与分组记录仍在；切到另一层核对同号座位归属正确。
 
+### 5.3 入口打印清单协议验收（`npm run acceptance:print`，本机实际执行 120/120 通过）
+
+`tests/print-acceptance.cjs` 用项目内 Playwright 1.65.1 + 本机缓存 Chromium 1255，固定 **768×640 视口**、CDP `Emulation.setCPUThrottlingRate=4`、A4 打印样式；自动在随机空闲端口启动 `tests/serve-dist.cjs` 托管 `dist`，并对**两条入口路径各跑一遍完整协议**（`/` 点 `#open-print` 进入；独立 `/print/`），另加一个打印媒体版心探针。产出 `tests/results/print-acceptance-report.{json,md}`（已另存 [`docs/print-acceptance-report.md`](docs/print-acceptance-report.md)）、8 份真实 A4 PDF 与截图；PDF 文本又用 pypdf 独立复核，记录见 [`docs/print-pdf-crosscheck.md`](docs/print-pdf-crosscheck.md)。
+
+最近一次完整运行（2026-12-11，退出码 0，**120/120 检查通过、0 console/page error**）的关键实测：
+
+| 环节（每条路径各一次） | integrated（座席台内视图） | standalone（`/print/`） | 预算/期望 | 结论 |
+| --- | --- | --- | --- | --- |
+| 冷开→打印台就绪墙钟 | 821ms | 497ms | 仅记录 | — |
+| 首次整场全印：按键→DOM 页面形成（应用内 `performance`） | **291.5ms** | **215.6ms** | ≤ 1450ms | ✅ 余量 4.9×/6.7× |
+| 首次全印进入排版记录 / 页数 / DOM 纸张 | 9120 / 50 / 50 | 9120 / 50 / 50 | 9120 / 50 | ✅ |
+| 首次全印后浏览器保留已排版记录 | 9120（12 个 B1 快照） | 9120 | 9120 | ✅ |
+| 修订 gate0 后第 1 次补印（B2，冷节点池，含摘除上一套 50 页） | **188.4ms** | **169.2ms** | ≤ 220ms | ✅ |
+| 第 2 / 3 次补印（节点池命中） | 11.2 / 11.0ms | 12.5 / 9.7ms | ≤ 220ms | ✅ |
+| 三次补印后保留记录 | 9880（9120 B1 + 760 B2，旧 B1 仍在） | 9880 | 9880 | ✅ |
+| 凭批次号重印旧 B1 / `#history` 首批 | 11.6 / 18.4ms | 9.9 / 22.6ms | ≤ 220ms | ✅ |
+| 全场现行批次预览（gate0=B2，其余 B1） | 22.0ms（缓存热） | 29.0ms | 记录 | ✅ 批次归属正确 |
+| 真实 A4 PDF 页数（full / reprint-B2 / old-B1 / mixed） | 50 / 5 / 5 / 50 | 50 / 5 / 5 / 50 | 与纸张数一致 | ✅ |
+| 打印媒体探针：50 张三栏纸 maxH/maxW、溢出、控件隐藏 | （独立探针页）384.6ms 全印形成；maxH=1066px、maxW=748px、溢出 0、`.print-toolbar display:none`、三栏 0 异常 | 同左 | 版心 ≈1077×748px | ✅ |
+
+按实际打印件的对账（DOM 全量逐条 + PDF 文本独立复核双重）：
+
+- **缺席/重复/串入口**：每张纸的座位行与附件样本公式独立生成的 760 ID 序列逐位一致；full/mixed PDF 用 pypdf 提取到 **9120 个唯一座号**，单入口 PDF **760 个**，无缺失、无重复；ID 的 `L1/L2` 前缀与座号区间归属正确。
+- **续页标识**：50/50（单入口 5/5）张纸标题均为 `Lx GATE n Bx PAGE p/N`，页脚同样含入口+批次+页码；PDF 文本中标题戳记数与页数相等。
+- **配对**：gate0 `L1-R04-S005(W)` 与 `L1-R04-S006(C)`、gate6 `L2-R07-S005/006` 均落在同一张 `.paper`（分页在 W 前换页，首张实际 64/124 座，满足 ≤65/≤125）。
+- **导引**：gate0 首张 `data-guide="large"`、gate6 首张 `data-guide="small"`，打印媒体实测高度 173.8px vs 110.3px（面积不同），其余 10 入口首张无导引。
+- **旧批次**：B2 补印 PDF 全文恰有 1 个 `CLOSED`（`L1-R01-S001`）+ 759 个 `OPEN`；旧 B1 PDF 为 0 CLOSED + 760 OPEN；混合批次 PDF 中 gate0 标题为 B2、gate1–12 仍为 B1。
+
+复现命令：
+
+```bash
+npm run build
+npm run acceptance:print            # 两路径全协议 + 探针，退出码 0 即全部通过
+# 可选：用 pypdf 复核 tests/results/print-*.pdf（见 docs/print-pdf-crosscheck.md）
+```
+
+> 性能说明：`formedMs` 的计时边界是“按键 → 纸张节点提交进 `#papers`（DOM 页面形成）”，不含浏览器下一帧的同步布局/绘制（9120 行三栏排版的布局代价远大于 DOM 提交，由打印媒体探针与 PDF 成品验证不溢出、页数正确）；连续补印因纸张节点池保留而接近瞬时。Playwright `page.click` 的 Node 墙钟含驱动/动作性检查开销（最终一轮约 0.29–2.84s 波动），不作为页面形成预算依据，报告中一并记录。
+
 ---
 
-## 5. 对外验收脚本对接契约
+## 6. 对外验收脚本对接契约
 
 为兼容题目复现附件的自动化验收，本实现保留并扩展了基线 DOM 契约：
 
@@ -138,6 +218,14 @@ BASE_URL=http://127.0.0.1:8765 npm run acceptance
 - 存储：`localStorage['theatre-reserved']` = 座位键 JSON 数组（与基线同键同格式）。
 - 页面还暴露 `window.__SEAT_DESK__`（`telemetry.stats` 实时渲染/完整入窗/额外准备计数、`telemetry.geometry` 几何函数与常量、`getReserved/getSelection/getFocus`），供验收脚本读取，不影响业务。
 
+入口打印清单契约（座席台内 `#open-print` 视图与独立 `/print/` 多页入口共用）：
+
+- 进入：座席台顶栏 `#open-print`（挂载 `<PrintManifest/>`，`#back-to-desk` 返回）；或直接打开 `print/index.html`（构建产物 `dist/print/index.html`，源码 `print/index.html` + `src/print/PrintEntry.tsx`）。
+- 控件 ID（与复现附件 `print/index.html` 一致）：`#gate`（12 个 option，value `0..11`，文本 `L1 GATE 1 · 楼下入口1` 等）、`#all`（准备整场/首次全印）、`#revision`（修订所选入口第一席封座）、`#one`（补印所选入口现行批次）、`#history`（重印所选入口首批 B1）、`#status`（`role="status"` 消息）、`#papers`（A4 纸张容器）；另增 `#batch-picker` + `#reprint-batch`（凭批次号重印任意归档批次）、`#show-current-all`（全场现行混合批次预览）、`#print-native`（`window.print()`）、`#print-run-table`（各次运行遥测表）。
+- 纸张 DOM：每张 `<section class="paper" data-gate data-batch="B1" data-version="0" data-page data-page-count data-capacity data-first data-record-count>`；标题 `.paper-title` 文本严格为 `Lx GATE n Bb PAGE p/N`；记录行 `<li class="seat-line line-normal|line-wheel|line-companion" data-seat-id="Lx-RR-SSS" data-gate data-row data-seat-no data-kind data-mark="SEAT|W|C" data-closed="true|false" data-pair-id>`，内含 `.seat-status.status-open|status-closed`；两个特殊入口首张含 `.floor-guide.guide-large|guide-small[data-guide]` 内联 SVG。
+- 钩子：`window.printState()` 返回附件兼容形状 `{ current:number[12], issued:boolean, prepared:{records,ms,gates}, selected:number, batchOfGate, retainedRecords, runs }`；`window.__PRINT_DESK__` 另提供 `getState/getRuns/getLastRun/getArchive/getSheets/expectedGateIds/selectGate/reviseGate/printAll/reprintGate/reprintHistory/reprintBatch/showCurrentAll`，所有按钮与 API 走同一执行路径，每次运行产出 `PrintRun`（`formedMs` 形成计时、`recordsEnteredLayout`、`pagesFormed`、`retainedRecordsAfter`、`archiveSnapshotsAfter`、`renderCacheHit` 等）。
+- 构建为 Vite 多页输入（`index.html` + `print/index.html`，`base:'./'`）；`tests/serve-dist.cjs` 支持目录 index 解析，`/print/` 与 `/print` 均返回 `dist/print/index.html`；Dockerfile 已 `COPY print ./print`，nginx 的 `try_files $uri $uri/ /index.html` 同样覆盖该子页。
+
 性能实现要点：
 
 1. **虚拟窗口**：只挂载视口 + 2 格 overscan 内的座位（768×640 下约 640 个按钮，而不是 9120/4560 个），所有完整入窗座位均为可命中的真实按钮；窗口范围由几何函数 `xOf/yOf`（含两层不同过道偏移）推导。
@@ -147,7 +235,7 @@ BASE_URL=http://127.0.0.1:8765 npm run acceptance
 
 ---
 
-## 6. 目录结构
+## 7. 目录结构
 
 ```
 .
@@ -155,25 +243,41 @@ BASE_URL=http://127.0.0.1:8765 npm run acceptance
 ├── docker-compose.yml      # 一键启动，端口 8765
 ├── nginx.conf              # 静态托管 / assets 缓存 / SPA 兜底 / gzip
 ├── index.html
-├── vite.config.ts          # base './'，dev/preview 固定 127.0.0.1:8765
+├── print/
+│   └── index.html          # 独立入口打印清单多页入口（Vite 第二 HTML 输入 → dist/print/）
+├── vite.config.ts          # base './'，多页 input，dev/preview 固定 127.0.0.1:8765
 ├── tsconfig.json
 ├── package.json
 ├── .npmrc                  # npmmirror 源
 ├── src
 │   ├── main.tsx
-│   ├── App.tsx            # 状态、规则接线、 desk UI、持久化、__SEAT_DESK__
-│   ├── style.css          # 紧凑 768×640 布局与全部状态标志样式
-│   ├── telemetry.ts       # 验收遥测（实时计数/跳转记录/几何常量）
+│   ├── App.tsx            # 座席台/打印视图切换、状态规则接线、持久化、__SEAT_DESK__
+│   ├── style.css          # 紧凑 768×640 座席台布局与全部状态标志样式
+│   ├── telemetry.ts       # 座席验收遥测（实时计数/跳转记录/几何常量）
 │   ├── model/theatre.ts   # 9120 座模型、过道/连座/轮椅对/分组/存储纯函数
-│   └── components/SeatMap.tsx  # 虚拟窗口、拖拽、键盘、焦点、命中
+│   ├── print/
+│   │   ├── manifest.ts    # 12 入口×760 样本、成对保护分页(65/125/190)、批次归档/运行遥测 store
+│   │   ├── renderPrint.ts # 命令式 A4 纸张渲染、纸张节点池缓存、DTO 收集
+│   │   ├── print.css       # 屏幕工作台 + @page A4 打印样式
+│   │   └── PrintEntry.tsx  # /print/ 独立页挂载入口
+│   └── components/
+│       ├── SeatMap.tsx     # 虚拟窗口、拖拽、键盘、焦点、命中
+│       └── PrintManifest.tsx  # 打印工作台 UI、控件接线、计时与 window.__PRINT_DESK__
 ├── tests
-│   ├── acceptance.cjs      # 题目协议的 Playwright 验收（34 项检查 + 指标报告）
-│   ├── serve-dist.cjs      # 零依赖 dist 静态服务器
-│   └── results/            # 运行产物（报告 JSON/MD、截图；已 gitignore）
-└── docs/acceptance-report.md  # 最近一次 34/34 验收的人读报告
+│   ├── acceptance.cjs      # 座席台协议 Playwright 验收（34 项检查 + 指标报告）
+│   ├── print-acceptance.cjs # 入口清单协议验收（120 项检查、双路径、PDF/版心探针）
+│   ├── serve-dist.cjs      # 零依赖 dist 静态服务器（含目录 index 解析）
+│   └── results/           # 运行产物（报告 JSON/MD、PDF、截图；已 gitignore）
+└── docs/
+    ├── acceptance-report.md        # 座席台最近一次 34/34 验收人读报告
+    ├── print-acceptance-report.md  # 入口清单 120/120 验收人读报告
+    └── print-pdf-crosscheck.md     # pypdf 对 8 份实际 A4 PDF 的独立文本复核
 ```
 
-## 7. 运行环境
+## 8. 运行环境
 
-- 已验证：Node v22.14.0 / npm 10.9.2、TypeScript 5.9、Vite 6.3.5、React 19.1、Playwright 1.65.1 + Chromium 1255（本机缓存）。
-- 运行时约束按任务环境使用 `/opt/node-22/bin/node`；pip/数据库/Redis 等本项目均不需要（纯前端 + 浏览器存储）。
+- 已验证：Node v22.14.0 / npm 10.9.2、TypeScript 5.9.2、Vite 6.3.5、React 19.1、Playwright 1.65.1 + Chromium 1255（本机缓存 `~/.cache/ms-playwright/chromium-1255`）。
+- 运行时约束按任务环境使用 `/opt/node-22/bin/node`（PATH 默认即此版本）；项目本身纯前端，不需要 pip/数据库/Redis，也没有后端或测试账号。
+- 两套 Playwright 验收均在本机实际跑通：`npm run acceptance`（座席台 34/34）与 `npm run acceptance:print`（入口清单 120/120，均 768×640 + 4× CPU 降速）。
+- 可选的 PDF 文本独立复核使用 `/opt/python-3.12/bin/python3` 建临时 venv 安装 `pypdf`（仅用于 [`docs/print-pdf-crosscheck.md`](docs/print-pdf-crosscheck.md) 的人工/脚本复核，不是工程依赖；`npm run acceptance:print` 本身零额外依赖）。
+- Docker：本环境无 docker CLI / socket，未实际构建镜像；`Dockerfile`（多阶段 `node:22-alpine` 构建含 `print/` 多页入口 → `nginx:1.27-alpine` 托管 8765）与 `docker-compose.yml` 按标准写法提供，在有 Docker 的环境执行 `docker compose up --build` 即可一键启动。

@@ -37,15 +37,20 @@ const server = http.createServer((req, res) => {
     }
     fs.readFile(filePath, (err, data) => {
       if (err) {
-        // SPA 兜底
-        fs.readFile(path.join(root, 'index.html'), (e2, html) => {
-          if (e2) {
-            res.writeHead(404);
-            res.end('not found');
+        // 目录请求（如 /print/）优先返回目录下的 index.html（多页构建产物）。
+        fs.stat(filePath, (statErr, st) => {
+          if (!statErr && st.isDirectory()) {
+            fs.readFile(path.join(filePath, 'index.html'), (idxErr, html) => {
+              if (idxErr) {
+                spaFallback();
+                return;
+              }
+              res.writeHead(200, { 'Content-Type': MIME['.html'] });
+              res.end(html);
+            });
             return;
           }
-          res.writeHead(200, { 'Content-Type': MIME['.html'] });
-          res.end(html);
+          spaFallback();
         });
         return;
       }
@@ -56,6 +61,19 @@ const server = http.createServer((req, res) => {
       });
       res.end(data);
     });
+
+    function spaFallback() {
+      // SPA 兜底
+      fs.readFile(path.join(root, 'index.html'), (e2, html) => {
+        if (e2) {
+          res.writeHead(404);
+          res.end('not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': MIME['.html'] });
+        res.end(html);
+      });
+    }
   } catch (e) {
     res.writeHead(500);
     res.end(String(e));
